@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+review/review/*
+!review/review/.gitkeep
+review/notes/*.json
+review/notes/frames/*
+!review/notes/frames/.gitkeep
+__pycache__/

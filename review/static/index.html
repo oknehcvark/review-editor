@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REVIEW — правки к видео</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/static/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="/static/style.css">
+<script>document.documentElement.classList.toggle("theme-dark", localStorage.getItem("vr-theme") === "dark")</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="brand__mark">REVIEW</span>
+    <span class="brand__sub">Правки к&nbsp;видео</span>
+  </div>
+  <nav class="videos" id="videos"></nav>
+  <div class="top__actions" style="display:flex;gap:.5rem;align-items:center">
+    <button class="theme-btn" id="themeBtn" title="Светлая или тёмная тема" aria-label="Сменить тему"></button>
+    <button class="btn btn_lemon" id="editorBtn" title="Открыть ролик в редакторе, правки встанут маркерами на таймлайн">Открыть в&nbsp;редакторе</button>
+    <button class="btn btn_outline" id="copyBtn" title="Скопировать открытые правки текстом, чтобы вставить в чат">Скопировать для&nbsp;Claude</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="stage">
+    <div class="player" id="player">
+      <div class="player__screen">
+        <video id="video" preload="metadata" playsinline crossorigin="anonymous"></video>
+        <div class="player__empty" id="empty">
+          <h1>Положите видео<br>в&nbsp;папку review</h1>
+          <p>mp4, mov, webm. Субтитры рядом с&nbsp;тем&nbsp;же именем: <code>ролик.srt</code> или <code>ролик.vtt</code></p>
+        </div>
+        <div class="player__flash" id="flash"></div>
+      </div>
+
+      <div class="controls">
+        <button class="play" id="playBtn" aria-label="Пуск / пауза">
+          <svg class="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>
+        </button>
+        <div class="time"><span id="cur">00:00.0</span><span class="time__sep">/</span><span id="dur">00:00.0</span></div>
+        <div class="timeline" id="timeline">
+          <div class="timeline__rail">
+            <div class="timeline__buf" id="buf"></div>
+            <div class="timeline__fill" id="fill"></div>
+          </div>
+          <div class="timeline__marks" id="marks"></div>
+          <div class="timeline__head" id="head"></div>
+          <div class="timeline__tip" id="tip"></div>
+        </div>
+        <div class="seg" id="speed">
+          <button data-rate="0.5">0.5×</button><button data-rate="1" class="on">1×</button><button data-rate="1.5">1.5×</button><button data-rate="2">2×</button>
+        </div>
+        <button class="ctl" id="ccBtn" title="Субтитры (S)">CC</button>
+        <button class="ctl" id="fsBtn" title="Во весь экран (F)">
+          <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <div class="composer__row">
+        <button type="button" class="stamp" id="stampStart" title="Поставить начало на текущий кадр"><span id="stampStartT">00:00.0</span></button>
+        <button type="button" class="stamp stamp_ghost" id="stampEnd" title="Отметить конец отрезка на текущем кадре (M)">+ конец</button>
+        <div class="chips" id="cats"></div>
+      </div>
+      <textarea id="text" rows="2" title="Пробел — пуск и пауза · ←/→ — на 1 с · ,/. — на кадр · M — конец отрезка" placeholder="Что поправить в этом месте? Enter — сохранить, Shift+Enter — новая строка, Esc — отмена"></textarea>
+      <div class="composer__row composer__row_end">
+        <button type="button" class="btn btn_ghost" id="cancelBtn">Отмена</button>
+        <button type="submit" class="btn btn_dark" id="saveBtn">Сохранить правку</button>
+      </div>
+    </form>
+  </section>
+
+  <aside class="panel">
+    <div class="panel__head">
+      <h2>Правки <span class="count" id="count">0</span></h2>
+      <div class="seg seg_light" id="filter">
+        <button data-f="open" class="on">Открытые</button><button data-f="done">Готово</button><button data-f="all">Все</button>
+      </div>
+    </div>
+    <div class="panel__progress"><div id="progress"></div></div>
+    <ol class="list" id="list"></ol>
+    <div class="panel__foot">
+      <span id="filePath">notes/…</span>
+      <span id="saveState" class="save-state"></span>
+    </div>
+  </aside>
+</main>
+
+<div class="toast" id="toast"><span id="toastText"></span><i></i></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
