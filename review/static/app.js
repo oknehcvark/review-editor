@@ -55,16 +55,58 @@
       openVideo(list.find(x => x.name === fromHash) ? fromHash : list[0].name);
     }
   }
+  // ---------- выбор ролика: «Ролик 2 из 6 · название · правки» + список всех роликов
+  const L = (ru, en) => (window.VR_LANG === "en" ? en : ru);
+  const plural = (n, one, few, many) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many; };
+  const openOf = x => x.name === S.cur ? (S.notes?.items || []).filter(i => i.status !== "done").length : x.open;
+  const totalOf = x => x.name === S.cur ? (S.notes?.items || []).length : x.total;
+  const notesLabel = x => {
+    const o = openOf(x), t = totalOf(x);
+    if (!t) return L("правок нет", "no notes");
+    if (!o) return L("всё готово", "all done") + ` · ${t}`;
+    return window.VR_LANG === "en" ? `${o} open of ${t}` : `${o} ${plural(o, "открытая", "открытые", "открытых")} из ${t}`;
+  };
   function renderTabs() {
-    $("videos").innerHTML = S.videos.map(x => {
-      const open = x.name === S.cur ? (S.notes?.items || []).filter(i => i.status !== "done").length : x.open;
-      return `<button class="vtab ${x.name === S.cur ? "on" : ""}" data-name="${esc(x.name)}" title="${esc(x.name)}">
-        ${esc(x.name.replace(/\.[^.]+$/, ""))}<span class="vtab__n">${open || ""}</span></button>`;
-    }).join("");
+    const list = S.videos, i = list.findIndex(x => x.name === S.cur);
+    const cur = list[i];
+    $("picker").classList.toggle("is-hidden", !list.length);
+    $("pickNum").textContent = list.length ? L(`Ролик ${i + 1} из ${list.length}`, `Video ${i + 1} of ${list.length}`) : "";
+    $("pickName").textContent = cur ? cur.name.replace(/\.[^.]+$/, "") : "";
+    $("pickBtn").title = cur ? cur.name : "";
+    const o = cur ? openOf(cur) : 0;
+    $("pickOpen").textContent = o || "";
+    $("pickOpen").title = cur ? notesLabel(cur) : "";
+    $("pickPrev").disabled = i <= 0; $("pickNext").disabled = i < 0 || i >= list.length - 1;
+    $("pickList").innerHTML = `<div class="pick-head"><b>${L("Ролики", "Videos")}</b><span>${list.length}</span></div>` +
+      list.map((x, k) => {
+        const on = x.name === S.cur, oo = openOf(x);
+        return `<button type="button" role="option" aria-selected="${on}" class="pick-item ${on ? "on" : ""}" data-name="${esc(x.name)}">
+          <span class="pick-item__n">${k + 1}</span>
+          <span class="pick-item__body"><span class="pick-item__name">${esc(x.name.replace(/\.[^.]+$/, ""))}</span>
+          <span class="pick-item__meta">${esc(notesLabel(x))}${x.subs ? ` · ${L("субтитры", "subtitles")}` : ""} · ${(x.size / 1048576).toFixed(x.size > 1048576 * 100 ? 0 : 1)} ${L("МБ", "MB")}</span></span>
+          ${oo ? `<span class="pick-item__badge">${oo}</span>` : `<span class="pick-item__ok">${totalOf(x) ? "✓" : ""}</span>`}
+        </button>`;
+      }).join("") +
+      `<div class="pick-foot">${L("Новые ролики кладите в папку review — они появятся здесь сами", "Drop new videos into the review folder — they appear here on their own")}</div>`;
   }
-  $("videos").addEventListener("click", e => {
-    const b = e.target.closest(".vtab"); if (b && b.dataset.name !== S.cur) openVideo(b.dataset.name);
+  const pickOpen = on => {
+    $("pickList").hidden = !on; $("pickBackdrop").hidden = !on;
+    $("pickBtn").setAttribute("aria-expanded", on);
+    $("picker").classList.toggle("open", on);
+    if (on) $("pickList").querySelector(".pick-item.on")?.scrollIntoView({ block: "nearest" });
+  };
+  $("pickBtn").onclick = () => pickOpen($("pickList").hidden);
+  $("pickBackdrop").onclick = () => pickOpen(false);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("pickList").hidden) pickOpen(false); });
+  document.addEventListener("click", e => { if (!$("pickList").hidden && !e.target.closest("#picker")) pickOpen(false); });
+  $("pickList").addEventListener("click", e => {
+    const b = e.target.closest(".pick-item"); if (!b) return;
+    pickOpen(false);
+    if (b.dataset.name !== S.cur) openVideo(b.dataset.name);
   });
+  const step = d => { const i = S.videos.findIndex(x => x.name === S.cur), n = S.videos[i + d]; if (n) openVideo(n.name); };
+  $("pickPrev").onclick = () => step(-1);
+  $("pickNext").onclick = () => step(1);
 
   async function openVideo(name) {
     S.cur = name; S.editing = null; S.selected = null;

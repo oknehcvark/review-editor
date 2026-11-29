@@ -56,6 +56,9 @@
     "Готовлю проект…": "Preparing project…",
     "Редактор не отвечает. Запустите start.command": "The editor is not responding. Start it with start.command",
     "Скопируйте текст:": "Copy the text:",
+    "Предыдущий ролик": "Previous video",
+    "Следующий ролик": "Next video",
+    "Все ролики": "All videos",
   };
   const PAT = [
     [/^Правка сохранена · (.+)$/, "Note saved · $1"],
@@ -89,15 +92,15 @@
   function walk(root) {
     if (lang === "ru") return;
     if (root.nodeType === 3) { const t = tr(root.data); if (t) root.data = t; return; }
-    if (root.nodeType !== 1 || root.closest?.(".item__text, .vtab, #filePath")) return;
+    if (root.nodeType !== 1 || root.closest?.(".item__text, .vtab, .pick-name, .pick-item__name, #filePath")) return;
     if (root.matches?.("textarea")) { doEl(root); return; }
     if (doEl(root)) return;
     const w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
     let n;
     while ((n = w.nextNode())) {
-      if (n.nodeType === 1) { if (n.closest(".item__text, .item__reply, .vtab, #filePath")) continue; doEl(n); continue; }
+      if (n.nodeType === 1) { if (n.closest(".item__text, .item__reply, .vtab, .pick-name, .pick-item__name, #filePath")) continue; doEl(n); continue; }
       const p = n.parentElement;
-      if (!p || p.closest(".item__text, .item__reply, .vtab, #filePath, textarea, script, style")) continue;
+      if (!p || p.closest(".item__text, .item__reply, .vtab, .pick-name, .pick-item__name, #filePath, textarea, script, style")) continue;
       const t = tr(n.data); if (t) n.data = t;
     }
   }

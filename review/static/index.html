@@ -15,7 +15,18 @@
     <span class="brand__mark">REVIEW</span>
     <span class="brand__sub">Правки к&nbsp;видео</span>
   </div>
-  <nav class="videos" id="videos"></nav>
+  <div class="picker" id="picker">
+    <button class="pick-step" id="pickPrev" type="button" title="Предыдущий ролик" aria-label="Предыдущий ролик"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="pick-btn" id="pickBtn" type="button" aria-haspopup="listbox" aria-expanded="false" title="Все ролики">
+      <span class="pick-num" id="pickNum"></span>
+      <span class="pick-name" id="pickName"></span>
+      <span class="pick-open" id="pickOpen"></span>
+      <svg class="pick-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <button class="pick-step" id="pickNext" type="button" title="Следующий ролик" aria-label="Следующий ролик"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="pick-list" id="pickList" role="listbox" hidden></div>
+  </div>
+  <div class="pick-backdrop" id="pickBackdrop" hidden></div>
   <div class="top__actions" style="display:flex;gap:.5rem;align-items:center">
     <button class="theme-btn" id="themeBtn" title="Светлая или тёмная тема" aria-label="Сменить тему"></button>
     <button class="btn btn_lemon" id="editorBtn" title="Открыть ролик в редакторе, правки встанут маркерами на таймлайн">Открыть в&nbsp;редакторе</button>
