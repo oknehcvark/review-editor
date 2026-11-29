@@ -119,14 +119,12 @@ review-editor/
 
 Когда правка внесена, ассистент ставит `"status": "done"` и пишет в `"reply"`, что сделал. Страница правок подхватывает файл сама.
 
-## Благодарности и лицензии
+## Шрифт
 
-- Редактор основан на [FableCut](https://github.com/ronak-create/FableCut) Ронака Пармара (MIT). Его лицензия лежит в `editor/LICENSE`, а оригинальная документация для ИИ-агентов — в `editor/CLAUDE.md`.
-- Шрифт [Manrope](https://github.com/googlefonts/manrope) распространяется по SIL Open Font License, текст лицензии в `review/static/fonts/OFL.txt`.
-- Наш код распространяется по лицензии MIT, см. `LICENSE`.
+Шрифт [Manrope](https://github.com/googlefonts/manrope) распространяется по SIL Open Font License, текст лицензии в `review/static/fonts/OFL.txt`.
 
 ---
 
 ## English
 
-REVIEW is a local video review page plus a browser video editor. Pause a video, type a note, and it lands on the editor timeline as a marker. Claude Code or Codex, running in the editor's built-in chat, apply the notes to the edit. Runs fully on your machine. Requirements: Node.js 22+, Python 3.9+, ffmpeg, a Chromium-based browser. Start with `./start.command` (macOS) or `./start.sh` (Linux). The editor is built on [FableCut](https://github.com/ronak-create/FableCut) (MIT) by Ronak Parmar. The interface language is switchable in Settings.
+REVIEW is a local video review page plus a browser video editor. Pause a video, type a note, and it lands on the editor timeline as a marker. Claude Code or Codex, running in the editor's built-in chat, apply the notes to the edit. Runs fully on your machine. Requirements: Node.js 22+, Python 3.9+, ffmpeg, a Chromium-based browser. Start with `./start.command` (macOS) or `./start.sh` (Linux). The interface language is switchable in Settings.
