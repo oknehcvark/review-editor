@@ -18,6 +18,14 @@ SYSTEM = (
 )
 
 
+SYSTEM_EN = (
+    "You are the editing assistant inside the REVIEW video editor (built on FableCut). The project is open in the browser "
+    "and updates live. Edit only through the fablecut MCP tools (start with fablecut_status, use fablecut_docs when needed). "
+    "Video review notes live in " + NOTES + "/*.json. "
+    "Reply in English, briefly: what you changed and what to check. Never delete anything unless asked."
+)
+
+
 def claude_bin():
     env = os.environ.get("CLAUDE_BIN")
     if env and os.path.isfile(env):
@@ -50,6 +58,10 @@ AUTH_HINTS = {
     "claude": "Claude Code не вошёл в аккаунт. Один раз выполните в Терминале: curl -fsSL https://claude.ai/install.sh | bash — потом claude и внутри /login. После входа чат заработает.",
     "codex": "Codex не может ответить: {msg}. Проверьте вход и провайдера командой codex login в Терминале.",
 }
+AUTH_HINTS_EN = {
+    "claude": "Claude Code is not signed in. Run once in Terminal: curl -fsSL https://claude.ai/install.sh | bash — then claude and /login inside it. The chat works after that.",
+    "codex": "Codex could not answer: {msg}. Check your sign-in and provider with codex login in Terminal.",
+}
 
 
 def _watchdog(p, limit=600):
@@ -59,8 +71,20 @@ def _watchdog(p, limit=600):
     t.daemon = True; t.start()
 
 
-def run(engine, prompt, session, emit):
+LANG = {"v": "ru"}
+
+
+def sys_prompt():
+    return SYSTEM_EN if LANG["v"] == "en" else SYSTEM
+
+
+def hint(kind):
+    return (AUTH_HINTS_EN if LANG["v"] == "en" else AUTH_HINTS)[kind]
+
+
+def run(engine, prompt, session, emit, lang="ru"):
     """Запускает движок и вызывает emit(dict) на каждое событие."""
+    LANG["v"] = "en" if lang == "en" else "ru"
     os.makedirs(WORKDIR, exist_ok=True)
     if engine == "codex":
         return _run_codex(prompt, session, emit)
@@ -72,7 +96,7 @@ def _run_claude(prompt, session, emit):
     if not b:
         emit({"t": "error", "v": "Claude Code не найден на этом Mac."}); return
     cmd = [b, "-p", prompt, "--output-format", "stream-json", "--verbose",
-           "--append-system-prompt", SYSTEM,
+           "--append-system-prompt", sys_prompt(),
            "--allowedTools", "mcp__review", "mcp__fablecut", "Read", "Glob", "Grep"]
     if session:
         cmd += ["--resume", session]
@@ -97,7 +121,7 @@ def _run_claude(prompt, session, emit):
                     got_text = True
                     txt = part["text"]
                     if "Failed to authenticate" in txt or "OAuth" in txt or "/login" in txt:
-                        emit({"t": "error", "v": AUTH_HINTS["claude"]})
+                        emit({"t": "error", "v": hint("claude")})
                     else:
                         emit({"t": "text", "v": txt})
                 elif part.get("type") == "tool_use":
@@ -111,7 +135,7 @@ def _run_claude(prompt, session, emit):
     msg = " ".join(tail)
     if not got_text:
         if "authenticate" in msg.lower() or "login" in msg.lower() or "oauth" in msg.lower():
-            emit({"t": "error", "v": AUTH_HINTS["claude"].format(bin=b)})
+            emit({"t": "error", "v": hint("claude").format(bin=b)})
         elif msg:
             emit({"t": "error", "v": msg[-600:]})
 
@@ -120,7 +144,7 @@ def _run_codex(prompt, session, emit):
     b = codex_bin()
     if not b:
         emit({"t": "error", "v": "Codex не найден на этом Mac."}); return
-    full = SYSTEM + "\n\nЗадача: " + prompt
+    full = sys_prompt() + ("\n\nTask: " if LANG["v"] == "en" else "\n\nЗадача: ") + prompt
     if session:
         cmd = [b, "exec", "resume", session, "--json", "--skip-git-repo-check", full]
     else:
@@ -150,7 +174,7 @@ def _run_codex(prompt, session, emit):
             last_err = ev.get("message") or (ev.get("error") or {}).get("message") or last_err
     p.wait()
     if not got_text and last_err:
-        emit({"t": "error", "v": AUTH_HINTS["codex"].format(msg=last_err[:300])})
+        emit({"t": "error", "v": hint("codex").format(msg=last_err[:300])})
 
 
 TOOL_RU = {
@@ -162,6 +186,15 @@ TOOL_RU = {
 }
 
 
+TOOL_EN = {
+    "fablecut_status": "checking the project", "fablecut_get_project": "reading the timeline", "fablecut_patch_project": "editing the timeline",
+    "fablecut_set_project": "rewriting the project", "fablecut_frame": "looking at a frame", "fablecut_captions": "making captions",
+    "fablecut_transcribe": "transcribing speech", "fablecut_export": "exporting", "fablecut_import_media": "importing a file",
+    "fablecut_docs": "reading the manual", "fablecut_silence": "finding pauses", "fablecut_beats": "finding beats", "fablecut_music": "finding music",
+    "Read": "reading a file", "Glob": "finding files", "Grep": "searching files",
+}
+
+
 def _tool_name(n):
     short = n.split("__")[-1] if "__" in n else n
-    return TOOL_RU.get(short, short)
+    return (TOOL_EN if LANG["v"] == "en" else TOOL_RU).get(short, short)

@@ -3,7 +3,7 @@
    Язык по умолчанию — русский; переключается в Настройках, хранится в localStorage "fc-lang". */
 (() => {
   const LANGS = [["ru", "Русский"], ["en", "English"]]; // русский всегда первый
-  const lang = localStorage.getItem("fc-lang") || "ru";
+  const lang = localStorage.getItem("fc-lang") || ((navigator.language || "ru").toLowerCase().startsWith("ru") ? "ru" : "en");   // без выбора — по языку браузера
   document.documentElement.lang = lang;
   // простой режим: лишние инструменты спрятаны, пока не включены «Все инструменты»
   const full = localStorage.getItem("fc-full-tools") === "1";
@@ -166,6 +166,7 @@
   });
   const start = () => {
     brandLogo();
+    if (lang === "en") document.title = "REVIEW — Video Editor";
     walk(document.body);
     const t = tr(document.title); if (t) document.title = t;
     obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });

@@ -1,5 +1,7 @@
 # REVIEW — правки к видео и монтаж в браузере
 
+**Русский** · [English](README.en.md)
+
 REVIEW — локальный видеоредактор с отдельной страницей правок. Смотрите ролик, ставите на паузу и пишете, что исправить. Правка ложится на таймлайн маркером, а Claude Code или Codex прямо в редакторе вносят её в монтаж. Всё работает у вас на компьютере: видео никуда не загружается.
 
 ![Редактор REVIEW](assets/mode-simple.png)
@@ -48,7 +50,7 @@ REVIEW — локальный видеоредактор с отдельной �
 - лента разделов с иконками: Медиа, Музыка, Звуки, Текст, Стикеры, Фигуры, Анимации, Эффекты, Переходы, Субтитры, Цвет, ИИ;
 - **вкладка «ИИ»**: чат с Claude Code или Codex. Пишете «вырежи паузы» или «сделай правки из ревью», и изменения появляются на таймлайне;
 - простой режим по умолчанию, профессиональные инструменты включаются в Настройках;
-- светлая и тёмная тема, русский и английский интерфейс;
+- светлая и тёмная тема; русский и английский интерфейс (выбирается по языку браузера, меняется в Настройках);
 - экспорт в MP4 с пресетами для Reels, Shorts, TikTok и YouTube.
 
 ## Что нужно
@@ -123,8 +125,3 @@ review-editor/
 
 Шрифт [Manrope](https://github.com/googlefonts/manrope) распространяется по SIL Open Font License, текст лицензии в `review/static/fonts/OFL.txt`.
 
----
-
-## English
-
-REVIEW is a local video review page plus a browser video editor. Pause a video, type a note, and it lands on the editor timeline as a marker. Claude Code or Codex, running in the editor's built-in chat, apply the notes to the edit. Runs fully on your machine. Requirements: Node.js 22+, Python 3.9+, ffmpeg, a Chromium-based browser. Start with `./start.command` (macOS) or `./start.sh` (Linux). The interface language is switchable in Settings.

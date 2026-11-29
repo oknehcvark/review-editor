@@ -338,7 +338,7 @@ class Handler(BaseHTTPRequestHandler):
             except (BrokenPipeError, ConnectionResetError):
                 pass
         try:
-            ai.run(engine, prompt, (req.get("session") or "").strip() or None, emit)
+            ai.run(engine, prompt, (req.get("session") or "").strip() or None, emit, req.get("lang") or "ru")
         except Exception as e:
             emit({"t": "error", "v": str(e)})
         emit({"t": "done"})

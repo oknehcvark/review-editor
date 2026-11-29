@@ -222,3 +222,5 @@ html.theme-dark .toast{background:#2c2c2f}
 html.theme-dark .theme-btn{border-color:#3a3a3d;color:#ececee}
 html.theme-dark .theme-btn:hover{background:#202022}
 html.theme-dark .chip[data-cat="montage"] i{background:#ececee!important}
+
+.lang-btn{font-size:.75rem;font-weight:600;letter-spacing:.02em}

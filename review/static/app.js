@@ -417,9 +417,12 @@
     if (!S.cur) return;
     const all = sorted(), open = all.filter(i => i.status !== "done");
     if (!open.length) return toast("Открытых правок нет");
-    const lines = open.map(i => `${all.indexOf(i) + 1}. [${i.time || fmt(i.t)}] ${i.category}: ${i.text}${i.frame ? `  (кадр: ${i.frame})` : ""}`);
-    const txt = `Правки к видео «${S.cur}» — файл notes/${S.cur}.json, открытых ${open.length} из ${all.length}.\n` +
-      `Внеси их в монтаж и отметь каждую как "status": "done" в JSON (можно добавить "reply" с пояснением).\n\n` + lines.join("\n");
+    const lines = open.map(i => `${all.indexOf(i) + 1}. [${i.time || fmt(i.t)}] ${i.category}: ${i.text}${i.frame ? `  (${window.VR_LANG === "en" ? "frame" : "кадр"}: ${i.frame})` : ""}`);
+    const txt = (window.VR_LANG === "en"
+      ? `Notes for the video "${S.cur}" — file notes/${S.cur}.json, ${open.length} open of ${all.length}.\n` +
+        `Apply them to the edit and mark each one as "status": "done" in the JSON (you may add a "reply").\n\n`
+      : `Правки к видео «${S.cur}» — файл notes/${S.cur}.json, открытых ${open.length} из ${all.length}.\n` +
+        `Внеси их в монтаж и отметь каждую как "status": "done" в JSON (можно добавить "reply" с пояснением).\n\n`) + lines.join("\n");
     try { await navigator.clipboard.writeText(txt); toast(`Скопировано: ${open.length} правок`); }
     catch { prompt("Скопируйте текст:", txt); }
   };
@@ -434,7 +437,7 @@
       toast(`Проект создан, маркеров: ${r.markers}`);
       window.open(r.url, "fablecut");
     } catch (e) {
-      toast("Редактор не отвечает. Запустите его через «Запустить.command»");
+      toast("Редактор не отвечает. Запустите start.command");
       console.error(e);
     }
     b.disabled = false; b.textContent = old;

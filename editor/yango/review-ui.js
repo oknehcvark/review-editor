@@ -190,7 +190,7 @@
     const engine = chat.engine;
     try {
       const r = await fetch(AI_URL, { method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ engine, prompt, session: chat.session[engine] }) });
+        body: JSON.stringify({ engine, prompt, session: chat.session[engine], lang: RU ? "ru" : "en" }) });
       const rd = r.body.getReader(), dec = new TextDecoder();
       let buf = "", any = false;
       for (;;) {
@@ -212,7 +212,7 @@
       if (!any) bubble("err", T("Ответа нет. Попробуйте ещё раз.", "No answer."));
     } catch (e) {
       status.remove();
-      bubble("err", T("Сервер чата не отвечает. Запустите «Запустить.command» в папке video-review.", "Chat server is not running."));
+      bubble("err", T("Сервер чата не отвечает. Запустите start.command.", "Chat server is not running."));
     }
     chat.busy = false;
     document.getElementById("rvSend").disabled = false;
