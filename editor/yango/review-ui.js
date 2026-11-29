@@ -26,6 +26,7 @@
   // разделы ленты: bin — вкладка медиатеки слева, side — вкладка справа, section — раздел «Редактора»
   const STRIP = [
     { id: "media", ru: "Медиа", en: "Media", bin: "project" },
+    { id: "edit", ru: "Редактор", en: "Edit", side: "inspector", mobile: true },
     { id: "music", ru: "Музыка", en: "Music", bin: "music" },
     { id: "sfx", ru: "Звуки", en: "SFX", bin: "sfx" },
     { id: "text", ru: "Текст", en: "Text", bin: "templates" },
@@ -44,7 +45,7 @@
     if (!bin || document.getElementById("rvStrip")) return;
     const strip = document.createElement("nav");
     strip.id = "rvStrip"; strip.className = "rv-strip"; strip.setAttribute("data-no-i18n", "");
-    strip.innerHTML = STRIP.map(s => `<button type="button" data-rv="${s.id}" title="${T(s.ru, s.en)}">${ICONS[s.id]}<span>${T(s.ru, s.en)}</span></button>`).join("");
+    strip.innerHTML = STRIP.map(s => `<button type="button" data-rv="${s.id}"${s.mobile ? ' class="rv-m-only"' : ""} title="${T(s.ru, s.en)}">${ICONS[s.id]}<span>${T(s.ru, s.en)}</span></button>`).join("");
     const wrap = document.createElement("div");
     wrap.className = "rv-strip-wrap";
     wrap.innerHTML = '<button type="button" class="rv-arrow left" aria-label="Назад">‹</button><button type="button" class="rv-arrow right" aria-label="Ещё">›</button>';
@@ -78,10 +79,31 @@
       buildAiPage(side.parentNode);
     }
     syncStrip();
+    layout();
   }
+
+  // ───────── адаптив: на телефоне и планшете вертикально — монитор сверху, одна панель снизу ─────────
+  const MQ = matchMedia("(max-width: 899px), (max-height: 520px) and (orientation: landscape), (max-aspect-ratio: 4/5) and (max-width: 1100px)");
+  function layout() {
+    const html = document.documentElement, m = MQ.matches;
+    html.classList.toggle("rv-m", m);
+    const wrap = document.querySelector(".rv-strip-wrap"), bin = document.querySelector(".panel.bin"), upper = document.querySelector(".upper");
+    if (!wrap || !bin || !upper) return;
+    let bar = document.getElementById("rvBar");
+    if (!bar) { bar = document.createElement("div"); bar.id = "rvBar"; bar.className = "rv-bar"; upper.appendChild(bar); }
+    if (m && wrap.parentNode !== bar) bar.appendChild(wrap);
+    if (!m && wrap.parentNode !== bin) bin.insertBefore(wrap, bin.firstChild);
+    window.dispatchEvent(new Event("resize"));   // монитор и таймлайн пересчитывают размеры
+  }
+  const showPanel = which => document.documentElement.classList.toggle("rv-side", which === "side");
+  MQ.addEventListener("change", layout);
+  document.addEventListener("click", e => {
+    if (e.target.closest("#sideTabs [data-side], #sideTabs [data-rvside]")) showPanel("side");
+  });
 
   function go(s) {
     if (!s) return;
+    showPanel(s.bin ? "bin" : "side");
     if (s.bin && typeof setBinTab === "function") setBinTab(s.bin);
     if (s.side === "ai") showAi(true);
     else if (s.side && typeof setSideTab === "function") {

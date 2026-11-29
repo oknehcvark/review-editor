@@ -173,12 +173,7 @@ textarea::placeholder{color:var(--grey-dark)}
 .toast.on i{animation:progressBar 2.2s linear forwards}
 @keyframes progressBar{0%{width:0}to{width:100%}}
 
-@media (max-width:1100px){
-  .layout{grid-template-columns:1fr;height:auto}
-  .player{min-height:60vh}
-  .panel{max-height:70vh}
-  .hint{display:none}
-}
+
 .item__reply{font-size:.8125rem;color:#00a879;margin-top:.25rem;white-space:pre-wrap}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -224,3 +219,85 @@ html.theme-dark .theme-btn:hover{background:#202022}
 html.theme-dark .chip[data-cat="montage"] i{background:#ececee!important}
 
 .lang-btn{font-size:.75rem;font-weight:600;letter-spacing:.02em}
+
+/* ═════ Адаптив: телефон, планшет, компьютер; вертикально и горизонтально ═════ */
+/* круглые элементы не сплющиваются: фиксированный размер + квадратные пропорции */
+.play,.theme-btn,.lang-btn,.timeline__head{flex:none;aspect-ratio:1/1}
+.theme-btn,.lang-btn{width:2.5rem;height:2.5rem;padding:0;min-width:2.5rem}
+.top__actions{flex:none;min-width:0}
+.panel__head .seg{flex:none}
+.panel__head{flex-wrap:wrap;row-gap:.5rem}
+.top__actions .btn{white-space:nowrap}
+.player__screen video{max-width:100%;max-height:100%}
+
+/* ноутбук: правая колонка уже */
+@media (max-width:1280px){
+  .layout{grid-template-columns:minmax(0,1fr) 21rem}
+}
+
+/* планшет и телефон вертикально: всё в одну колонку, страница прокручивается */
+@media (max-width:1024px),(max-aspect-ratio:4/5){
+  .top{flex-wrap:wrap;gap:.75rem;padding:.75rem 1rem}
+  .brand{order:1}
+  .top__actions{order:2;margin-left:auto}
+  .videos{order:3;flex:1 1 100%}
+  .layout{grid-template-columns:minmax(0,1fr);height:auto;padding:0 1rem 1rem}
+  .stage,.panel{min-width:0}
+  .stage{gap:.75rem}
+  .player{flex:none}
+  .player__screen{flex:none;height:clamp(14rem,56dvh,46rem)}
+  .composer__row{flex-wrap:wrap}
+  .panel{max-height:none;min-height:16rem}
+  .list{overflow:visible}
+}
+
+/* телефон вертикально */
+@media (max-width:600px){
+  body{font-size:14px}
+  .top{padding:.5rem .75rem}
+  .brand__mark{font-size:1.375rem}
+  .brand__sub{display:none}
+  .top__actions{order:2;flex:1 1 100%;gap:.375rem!important;margin-left:0}
+  .top__actions .btn{flex:1 1 0;min-width:0;padding:.5rem .5rem;font-size:.8125rem;white-space:normal;line-height:1.15;text-align:center;min-height:2.5rem}
+  .theme-btn,.lang-btn{width:2.25rem;height:2.25rem;min-width:2.25rem}
+  .layout{padding:0 .5rem .75rem;gap:.75rem}
+  .player{border-radius:var(--r12)}
+  .player__screen{height:clamp(12rem,50dvh,36rem)}
+  .controls{flex-wrap:wrap;gap:.5rem .75rem;padding:.5rem .75rem .75rem}
+  .controls .timeline{order:-1;flex:1 1 100%;height:2.25rem}
+  .controls .seg{margin-left:auto}
+  .play{width:2.5rem;height:2.5rem}
+  .time{font-size:.9375rem}
+  .composer{padding:.75rem;border-radius:var(--r12)}
+  .composer .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0;width:100%;padding-bottom:2px}
+  .composer .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .composer__row_end .btn{flex:1 1 auto}
+  .panel{border-radius:var(--r12)}
+  .panel__head{flex-wrap:wrap;padding:1rem 1rem .5rem}
+  .item__actions{opacity:1}
+}
+@media (max-width:380px){
+  .top__actions #copyBtn{display:none}
+}
+
+/* телефон горизонтально: видео слева на всю высоту, правки справа */
+@media (max-height:520px) and (orientation:landscape){
+  .top{position:static;flex-wrap:nowrap;padding:.375rem .75rem;gap:.5rem}
+  .brand__sub{display:none}
+  .brand__mark{font-size:1.25rem}
+  .brand{order:0}
+  .videos{order:1;flex:1 1 auto;min-width:0}
+  .top__actions{order:2;flex:none;margin-left:0}
+  .controls{flex-wrap:wrap;row-gap:.25rem}
+  .controls .timeline{order:-1;flex:1 1 100%;height:1.75rem}
+  .controls .seg{margin-left:auto}
+  .top__actions .btn{padding:.5rem .75rem;font-size:.8125rem}
+  .theme-btn,.lang-btn{width:2.25rem;height:2.25rem;min-width:2.25rem}
+  .layout{grid-template-columns:minmax(0,1fr) minmax(14rem,36%);height:auto;padding:0 .5rem .5rem;gap:.5rem}
+  .player__screen{flex:none;height:calc(100dvh - 9.25rem)}
+  .controls{padding:.375rem .75rem;gap:.5rem}
+  .play{width:2.25rem;height:2.25rem}
+  .panel{max-height:calc(100dvh - 3.5rem);position:sticky;top:.5rem}
+  .composer .chips{flex-wrap:nowrap;overflow-x:auto}
+}

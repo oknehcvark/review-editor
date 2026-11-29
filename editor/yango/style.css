@@ -5157,3 +5157,65 @@ html.fc-light .rv-strip button.on{color:var(--accent-text)}
 .rv-arrow{position:absolute;top:6px;bottom:5px;width:22px;border:0;border-radius:8px;background:var(--panel-2);color:var(--text);font-size:18px;line-height:1;cursor:pointer;display:none;z-index:2}
 .rv-arrow.left{left:2px}.rv-arrow.right{right:2px}
 .rv-strip-wrap.can-left .rv-arrow.left,.rv-strip-wrap.can-right .rv-arrow.right{display:block}
+
+/* ═════ Адаптив редактора: телефон, планшет, компьютер ═════ */
+/* иконки и круглые кнопки не сплющиваются */
+.topbar .btn.ghost,#btnTheme{flex:none;aspect-ratio:1/1;min-width:32px;padding:0;display:inline-grid;place-items:center}
+.rv-strip button svg,#sideTabs button svg,.btn .ico{flex:none;aspect-ratio:1/1}
+.logo-mark{flex:none;aspect-ratio:1/1}
+#btnPlay{flex:none}
+.rv-m-only{display:none!important}
+
+/* ноутбук и планшет горизонтально: боковые панели уже, монитору больше места */
+@media (max-width:1366px){ :root{--side-panel-w:clamp(240px,22vw,340px)} }
+@media (max-width:1100px){
+  :root{--side-panel-w:clamp(220px,25vw,300px)}
+  .topbar{gap:8px;padding:0 8px}
+  .topbar-center{min-width:0;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+  .rv-strip button{min-width:50px}
+}
+
+/* мобильная раскладка (класс ставит yango/review-ui.js): монитор, лента, одна панель, таймлайн */
+html.rv-m .rv-m-only{display:flex!important}
+html.rv-m .app{height:100dvh;padding:4px;gap:4px}
+html.rv-m .topbar{flex:0 0 44px;gap:6px;padding:0 6px}
+html.rv-m .topbar-center{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;text-align:center}
+html.rv-m #btnProjectsDash{padding:4px 8px}
+html.rv-m .upper{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.3fr) auto minmax(0,1fr);grid-template-areas:"mon" "bar" "pan";gap:4px}
+html.rv-m .panel.monitor{grid-area:mon;min-height:0}
+html.rv-m #rvBar{grid-area:bar;background:var(--panel);border:1px solid var(--border);border-radius:8px;min-width:0}
+html.rv-m #rvBar .rv-strip{border-bottom:0}
+html.rv-m .panel.bin,html.rv-m .panel.inspector{grid-area:pan;min-height:0}
+html.rv-m:not(.rv-side) .panel.inspector{display:none!important}
+html.rv-m.rv-side .panel.bin{display:none!important}
+html.rv-m .scopes,html.rv-m .v-split{display:none!important}
+html.rv-m .timeline-panel{flex:0 0 30dvh!important;min-height:130px}
+html.rv-m .panel.monitor .panel-head,html.rv-m .timeline-toolbar,html.rv-m #sideTabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+html.rv-m .panel.monitor .panel-head::-webkit-scrollbar,html.rv-m .timeline-toolbar::-webkit-scrollbar,html.rv-m #sideTabs::-webkit-scrollbar{display:none}
+html.rv-m .timeline-toolbar .tiny-label{display:none}
+html.rv-m #sideTabs button{flex:none}
+html.rv-m .rv-strip button{min-width:54px}
+@media (max-width:420px){
+  html.rv-m .logo .review-mark{display:none}
+  html.rv-m #btnSearch{display:none}
+  html.rv-m #btnExport{padding:6px 10px}
+}
+/* телефон горизонтально: монитор слева, лента и панель справа, таймлайн снизу */
+@media (max-height:520px) and (orientation:landscape){
+  html.rv-m .topbar{flex-basis:38px}
+  html.rv-m .upper{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"mon bar" "mon pan"}
+  html.rv-m .timeline-panel{flex-basis:34dvh!important;min-height:110px}
+  html.rv-m .rv-strip button{min-width:48px;padding:4px 2px}
+  html.rv-m .rv-strip button span{font-size:10px}
+}
+/* узкий монитор: время над кнопками, ничего не наезжает */
+html.rv-m .transport,.panel.monitor .transport{min-width:0}
+@container (max-width: 520px){ .transport{grid-template-columns:auto 1fr;gap:6px} }
+html.rv-m .transport{grid-template-columns:auto minmax(0,1fr);padding:4px 8px 6px;gap:6px;min-height:40px}
+html.rv-m .transport .transport-btns{justify-self:end}
+html.rv-m .transport .transport-end{display:none}
+html.rv-m .tc-playhead{font-size:12px;white-space:nowrap}
+/* узкая правая панель: вкладки прокручиваются, а не вылезают */
+#sideTabs{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}
+#sideTabs::-webkit-scrollbar{display:none}
+#sideTabs button{flex:none}
